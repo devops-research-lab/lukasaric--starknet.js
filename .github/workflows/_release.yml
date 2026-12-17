@@ -1,5 +1,23 @@
 name: _ Run Release
-on:
+jobs:
+  release:
+    name: Run release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref }}
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+        cache: npm
+    - run: npm ci --ignore-scripts ${{ inputs.dry-run }}
+    - env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: npx semantic-release --debug ${{ inputs.debug }} --dry-run ${{ inputs.dry-run }}
+'on':
+  workflow_dispatch: null
   workflow_call:
     inputs:
       debug:
@@ -9,26 +27,5 @@ on:
         type: boolean
         default: false
     secrets:
-      # populated automatically
-      # GITHUB_TOKEN:
-      #   required: true
       NPM_TOKEN:
         required: true
-
-jobs:
-  release:
-    name: Run release
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
-          cache: 'npm'
-      - run: npm ci --ignore-scripts ${{ inputs.dry-run }}
-      - env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npx semantic-release --debug ${{ inputs.debug }} --dry-run ${{ inputs.dry-run }}

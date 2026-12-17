@@ -1,16 +1,4 @@
 name: '[Manual] Release'
-on:
-  workflow_dispatch:
-    inputs:
-      debug:
-        description: 'Debug'
-        type: boolean
-        default: true
-      dry-run:
-        description: 'Dry run'
-        type: boolean
-        default: true
-
 jobs:
   release:
     name: Release
@@ -19,3 +7,5 @@ jobs:
       debug: ${{ inputs.debug }}
       dry-run: ${{ inputs.dry-run }}
     secrets: inherit
+'on':
+  workflow_dispatch: null
